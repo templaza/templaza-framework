@@ -80,6 +80,7 @@ if ( ! class_exists( 'Redux_Extension_TZ_Presets', false ) ) {
          * Guard: abort the AJAX request unless the current user may manage theme options.
          */
         private function check_presets_permission(){
+            check_ajax_referer( 'templaza_presets_' . $this->parent->args['opt_name'], 'secret' );
             if ( ! current_user_can( 'edit_theme_options' ) ) {
                 wp_send_json_error( array( 'message' => esc_html__( 'You are not allowed to do this.', 'templaza-framework' ) ) );
                 wp_die();
@@ -212,8 +213,8 @@ if ( ! class_exists( 'Redux_Extension_TZ_Presets', false ) ) {
             // phpcs:disable WordPress.WP.AlternativeFunctions.file_system_operations_mkdir, WordPress.WP.AlternativeFunctions.unlink_unlink , WordPress.Security.NonceVerification.Recommended
 
 		    if(!is_dir($preset_path)){
-                require_once(ABSPATH . '/wp-admin/includes/file.php');
-		        mkdir($preset_path, FS_CHMOD_DIR, true);
+                // FS_CHMOD_DIR is only defined after WP_Filesystem() runs; wp_mkdir_p() needs neither.
+		        wp_mkdir_p($preset_path);
             }
 
 		    $preset_data = isset($_REQUEST['preset_data'])?$_REQUEST['preset_data']:array();

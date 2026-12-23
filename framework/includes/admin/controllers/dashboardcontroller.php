@@ -35,6 +35,7 @@ if(!class_exists('TemPlazaFramework\Admin\Controller\DashboardController')){
             $config = $this -> theme_config_registered;
             $key    = HelperLicense::get_secret_key($this -> theme_name);
             wp_localize_script('templaza-framework-installation', 'tzinst_license_ajax', array(
+                'license_nonce' => wp_create_nonce('save_license_from_templaza'),
                 'license_active' => array(
                     // Request product activation
                     'action'            => 'activate-product',

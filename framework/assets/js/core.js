@@ -115,6 +115,7 @@
                 type: 'POST',
                 data: {
                     action: 'templaza_send_support_email',
+                    nonce: templaza_ajax.support_nonce,
                     support_object: object,
                     support_content: content
                 },

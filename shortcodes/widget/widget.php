@@ -188,7 +188,7 @@ if(!class_exists('TemplazaFramework_ShortCode_Widget')){
         }
 
         public function ajax_widget_clone(){
-//            check_ajax_referer( 'templaza_shortcode_widget_clone' );
+            check_ajax_referer( 'templaza_shortcode_widget_clone' );
 
             if(ob_get_contents()) ob_end_clean();
 

@@ -507,6 +507,7 @@ class Framework{
      * */
     public function templaza_send_support_email(){
         // Security: only logged-in admins may send support email from the dashboard.
+        check_ajax_referer( 'templaza_send_support_email', 'nonce' );
         if ( ! current_user_can( 'manage_options' ) ) {
             wp_send_json_error( array( 'message' => esc_html__( 'You are not allowed to do this.', 'templaza-framework' ) ) );
         }
@@ -562,6 +563,7 @@ class Framework{
      * */
     public function save_license_from_templaza(){
         // Security: activating a license is an admin-only action.
+        check_ajax_referer( 'save_license_from_templaza', 'nonce' );
         if ( ! current_user_can( 'manage_options' ) ) {
             wp_send_json_error( array( 'message' => esc_html__( 'You are not allowed to do this.', 'templaza-framework' ) ) );
         }
@@ -937,7 +939,8 @@ class Framework{
             TEMPLAZA_FRAMEWORK_NAME.'__js',
             'templaza_ajax',
             array(
-                'ajax_url' => admin_url('admin-ajax.php')
+                'ajax_url' => admin_url('admin-ajax.php'),
+                'support_nonce' => wp_create_nonce('templaza_send_support_email'),
             )
         );
     }

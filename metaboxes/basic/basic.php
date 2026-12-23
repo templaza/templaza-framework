@@ -224,16 +224,18 @@ if(!class_exists('TemplazaFramework_MetaBox_Basic')){
 
             $subQuery   = 'SELECT post_id FROM (';
             $subQuery  .= 'SELECT m.post_id FROM '.$wpdb -> prefix.'postmeta AS m ';
-            $subQuery  .= 'INNER JOIN '.$wpdb -> prefix.'posts AS p ON p.ID = m.post_id AND m.meta_key="_'.
-                $this -> post_type -> get_post_type().'_theme" AND m.meta_value="'.basename(get_template_directory()).'" ';
-            $subQuery  .= 'WHERE p.ID <> '.$post_id;
-            $subQuery  .= ' AND m.meta_key="_'.$this -> post_type -> get_post_type()
-                .'_theme" AND m.meta_value="'.basename(get_template_directory()).'" ';
+            $subQuery  .= 'INNER JOIN '.$wpdb -> prefix.'posts AS p ON p.ID = m.post_id AND m.meta_key=%s AND m.meta_value=%s ';
+            $subQuery  .= 'WHERE p.ID <> %d';
+            $subQuery  .= ' AND m.meta_key=%s AND m.meta_value=%s ';
             $subQuery  .= ') AS post_id';
+
+            $theme_meta_key = '_'.$this -> post_type -> get_post_type().'_theme';
+            $theme_name     = basename(get_template_directory());
 
             $query  = 'UPDATE '.$wpdb -> prefix.'postmeta SET meta_value=0 ';
             $query .= 'WHERE meta_key="home" AND post_id IN('.$subQuery.')';
-            $wpdb ->query($query);
+            $wpdb ->query($wpdb -> prepare($query, $theme_meta_key, $theme_name, $post_id,
+                $theme_meta_key, $theme_name));
         }
     }
 }

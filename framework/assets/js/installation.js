@@ -643,6 +643,7 @@
                 type: 'POST',
                 data: {
                     action: 'save_license_from_templaza',
+                    nonce: tzinst_license_ajax.license_nonce,
                     license_type: 'tz_membership',
                     license_key: tz_license,
                 },

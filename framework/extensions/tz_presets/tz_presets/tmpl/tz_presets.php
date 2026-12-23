@@ -9,7 +9,7 @@ $random_colors  = array('#ffcdd2', '#b2dfdb', '#ffcc80', '#e1bee7');
 
 $presets    = $this -> get_presets();
 // phpcs:disable WordPress.Security.NonceVerification.Recommended
-$secret     = wp_create_nonce( 'templaza_save_presets_' . $this -> field['id'] );
+$secret     = wp_create_nonce( 'templaza_presets_' . $this -> parent -> args['opt_name'] );
 $post_id    = (isset($_GET['post']) && !empty($_GET['post']))?$_GET['post']:'';
 
 $cpost_type = isset($_GET['post_type'])?$_GET['post_type']:'';
@@ -45,7 +45,7 @@ if(!isset($_GET['post']) || ((isset($_GET['post']) && !empty($_GET['post']) || $
         ?>
     <div>
         <div class="uk-card uk-card-default uk-card-small uk-border-rounded">
-            <button class="uk-drop-close uk-modal-close-default js-remove-preset" type="button" data-uk-close data-name="<?php
+            <button class="uk-drop-close uk-modal-close-default js-remove-preset" type="button" data-uk-close data-secret="<?php echo esc_attr($secret); ?>" data-name="<?php
             echo esc_html($preset['name']); ?>"></button>
             <?php
             global $post_type;
@@ -75,7 +75,7 @@ if(!isset($_GET['post']) || ((isset($_GET['post']) && !empty($_GET['post']) || $
                 <?php if(!empty($preset['description'])){ ?>
                 <p><?php echo esc_html($preset['description']); ?></p>
                 <?php } ?>
-                <button type="button" class="uk-button uk-button-primary uk-margin-top uk-margin-bottom js-load-preset" data-name="<?php
+                <button type="button" class="uk-button uk-button-primary uk-margin-top uk-margin-bottom js-load-preset" data-secret="<?php echo esc_attr($secret); ?>" data-name="<?php
                 echo esc_attr($preset['name']); ?>"><?php echo esc_html__('Load Preset', 'templaza-framework');?></button>
             </div>
         </div>

@@ -584,28 +584,33 @@ if(!class_exists('TemPlazaFramework\Configuration')){
 
                 $clone_post_name    = !empty($clone_post_name)?$clone_post_name:$clone_post_id;
                 // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-                $post_meta_data = $wpdb->get_results("SELECT meta_key, meta_value FROM $wpdb->postmeta"
-                    ." WHERE post_id=$post_id"
-                    ." AND (meta_key='".$this -> meta_key."' OR meta_key='".$this -> meta_key_theme."')");
+                $post_meta_data = $wpdb->get_results($wpdb->prepare("SELECT meta_key, meta_value FROM $wpdb->postmeta"
+                    ." WHERE post_id=%d"
+                    ." AND (meta_key=%s OR meta_key=%s)", $post_id, $this -> meta_key, $this -> meta_key_theme));
                 if (count($post_meta_data)!=0) {
                     $source_name    = '';
 
-                    $clone_query = "INSERT INTO $wpdb->postmeta (post_id, meta_key, meta_value) ";
+                    $clone_query = "INSERT INTO $wpdb->postmeta (post_id, meta_key, meta_value) VALUES ";
+                    $clone_query_rows   = array();
+                    $clone_query_args   = array();
                     foreach ($post_meta_data as $meta_data) {
                         $meta_key = sanitize_text_field($meta_data->meta_key);
-                        $meta_value = addslashes($meta_data->meta_value);
+                        $meta_value = $meta_data->meta_value;
 
                         if($meta_key == '_'.$post_type){
                             $source_name    = $meta_value;
                             $meta_value     = $clone_post_name;
                         }
 
-                        $clone_query_select[]= "SELECT $clone_post_id, '$meta_key', '$meta_value'";
+                        $clone_query_rows[]   = '(%d, %s, %s)';
+                        $clone_query_args[]   = $clone_post_id;
+                        $clone_query_args[]   = $meta_key;
+                        $clone_query_args[]   = $meta_value;
 
                     }
-                    $clone_query.= implode(" UNION ALL ", $clone_query_select);
+                    $clone_query.= implode(", ", $clone_query_rows);
 
-                    $wpdb->query($clone_query);
+                    $wpdb->query($wpdb->prepare($clone_query, $clone_query_args));
 
                     // Duplicate options file
                     require_once ( ABSPATH . '/wp-admin/includes/file.php' );

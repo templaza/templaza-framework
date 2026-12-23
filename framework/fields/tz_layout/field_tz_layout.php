@@ -155,7 +155,9 @@ if ( ! class_exists( 'ReduxFramework_TZ_Layout' ) ) {
                 );
                 wp_localize_script(
                     'templaza-field-tz_layout-js',
-                    'templaza_field_tz_layout', array('i18n' => array(
+                    'templaza_field_tz_layout', array(
+                        'library_nonce' => wp_create_nonce('templaza_library'),
+                        'i18n' => array(
                         'close'             => __('Close', 'templaza-framework'),
                         'name'              => __('Name', 'templaza-framework'),
                         'copied'            => __('Copied!', 'templaza-framework'),

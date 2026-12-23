@@ -63,6 +63,7 @@ if(!class_exists('TemPlazaFramework\Post_Type\Templaza_Library')){
 
         public function get_data(){
             // Security: library items are editor-level content.
+            check_ajax_referer( 'templaza_library', 'nonce' );
             if ( ! current_user_can( 'edit_theme_options' ) ) {
                 wp_send_json_error( __( 'You are not allowed to do this.', 'templaza-framework' ) );
             }
@@ -125,6 +126,7 @@ if(!class_exists('TemPlazaFramework\Post_Type\Templaza_Library')){
             // Security: require the capability to manage theme options, a valid
             // deletion right for the specific post, and restrict deletion to the
             // templaza_library post type so arbitrary posts can't be deleted.
+            check_ajax_referer( 'templaza_library', 'nonce' );
             if ( ! current_user_can( 'edit_theme_options' ) ) {
                 wp_send_json_error( __( 'You are not allowed to do this.', 'templaza-framework' ) );
             }
@@ -147,6 +149,7 @@ if(!class_exists('TemPlazaFramework\Post_Type\Templaza_Library')){
         public function save_field_section(){
 
             // Security: saving a library section creates/updates posts.
+            check_ajax_referer( 'templaza_library', 'nonce' );
             if ( ! current_user_can( 'edit_theme_options' ) ) {
                 wp_send_json_error( __( 'You are not allowed to do this.', 'templaza-framework' ) );
             }
