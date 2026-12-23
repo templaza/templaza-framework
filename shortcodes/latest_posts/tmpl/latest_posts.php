@@ -125,7 +125,7 @@ if($latest_post_type == 'ap_product' && $latest_post_layout == 'archive'){
                     <?php
                     while ($ap_posts -> have_posts()) {
                         $ap_posts -> the_post();
-                        if(is_plugin_active('advanced-product/advanced-product.php')){
+                        if(class_exists('Advanced_Product\Advanced_Product')){
                             AP_Templates::load_my_layout('archive.content-item',true,false,$args);
                         }
                     }

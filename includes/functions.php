@@ -69,6 +69,16 @@ if(!class_exists('\TemPlazaFramework\Functions')){
             return 'tzfrm_'.basename(get_template_directory()).'_opt';
         }
 
+        /**
+         * Get a theme option from Redux. Returns null if Redux is not active.
+         * */
+        protected static function get_redux_option($key){
+            if(!class_exists('Redux')){
+                return null;
+            }
+            return \Redux::get_option(self::get_theme_option_name(), $key);
+        }
+
         public static function get_global_settings(){
             $opt_name   = self::get_theme_option_name();
 
@@ -158,13 +168,13 @@ if(!class_exists('\TemPlazaFramework\Functions')){
                         $key    = $post_type.'-archive-style';
                     }
                     if($key) {
-                        if($style_id = \Redux::get_option(self::get_theme_option_name(), $key)){
+                        if($style_id = self::get_redux_option($key)){
                             return self::get_theme_option_by_id($style_id);
                         }
                     }
                 }
             }elseif(is_404()){
-                if($style_id = \Redux::get_option(self::get_theme_option_name(), '404-page-style')){
+                if($style_id = self::get_redux_option('404-page-style')){
                     return self::get_theme_option_by_id($style_id);
                 }
             }
@@ -781,14 +791,14 @@ if(!class_exists('\TemPlazaFramework\Functions')){
                         $key    = $post_type.'-archive-style';
                     }
                     if($key) {
-                        if($style_id = \Redux::get_option(self::get_theme_option_name(), $key)){
+                        if($style_id = self::get_redux_option($key)){
                             $result_id  = $style_id;
 //                            return $style_id;
                         }
                     }
                 }
             }elseif(is_404()){
-                if($style_id = \Redux::get_option(self::get_theme_option_name(), '404-page-style')){
+                if($style_id = self::get_redux_option('404-page-style')){
                     $result_id  = $style_id;
 //                    return $style_id;
                 }
@@ -1000,13 +1010,13 @@ die();
                         $key    = $post_type.'-archive-style';
                     }
                     if($key) {
-                        if($style_id = \Redux::get_option(self::get_theme_option_name(), $key)){
+                        if($style_id = self::get_redux_option($key)){
                             $result_id  = $style_id;
                         }
                     }
                 }
             }elseif(is_404()){
-                if($style_id = \Redux::get_option(self::get_theme_option_name(), '404-page-style')){
+                if($style_id = self::get_redux_option('404-page-style')){
                     $result_id  = $style_id;
                 }
             }
