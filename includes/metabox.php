@@ -2,6 +2,7 @@
 
 defined('TEMPLAZA_FRAMEWORK') or exit();
 
+use TemPlazaFramework\Admin_Functions;
 use TemPlazaFramework\Enqueue;
 use TemPlazaFramework\Functions;
 
@@ -12,6 +13,13 @@ if(!class_exists('TemplazaFramework_MetaBox')) {
         protected $metaboxes    = array();
 
         protected $repeater_data;
+
+        /**
+         * Redux data of all rendered meta boxes
+         *
+         * @var array
+         */
+        protected static $redux_data   = array();
 
         /**
          * Framework
@@ -178,6 +186,7 @@ if(!class_exists('TemplazaFramework_MetaBox')) {
                 }
                 $enqueue    = new Enqueue($redux);
                 $enqueue -> framework_init();
+                static::localize_redux_data($redux);
 
                 ?>
                 <?php
@@ -202,6 +211,30 @@ if(!class_exists('TemplazaFramework_MetaBox')) {
             }
 
             do_action('templaza-framework/metabox/after_render',$post, $metabox);
+        }
+
+        /**
+         * Collect redux data of the rendered meta boxes to print the global "redux" js variable.
+         * Redux scripts need it, but redux only prints it on its own option pages.
+         * @param object $redux ReduxFramework object
+         * */
+        protected static function localize_redux_data($redux){
+            if(empty(static::$redux_data)){
+                add_action('admin_print_footer_scripts', array(__CLASS__, 'print_redux_data'), 1);
+            }
+            // Passed by reference
+            $repeater_data      = (array) $redux -> repeater_data;
+            static::$redux_data = \Redux_Functions_Ex::nested_wp_parse_args($repeater_data, static::$redux_data);
+            static::$redux_data['opt_names'][]  = $redux -> args['opt_name'];
+        }
+
+        public static function print_redux_data(){
+            // The option panels of the framework print this variable themselves
+            if(Admin_Functions::is_localize_script('redux-js', 'redux =')){
+                return;
+            }
+            static::$redux_data['opt_names']    = array_values(array_unique(static::$redux_data['opt_names']));
+            wp_localize_script('redux-js', 'redux', static::$redux_data);
         }
 
         public function add_metabox_class($classes){
