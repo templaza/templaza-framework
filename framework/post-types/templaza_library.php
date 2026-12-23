@@ -62,6 +62,10 @@ if(!class_exists('TemPlazaFramework\Post_Type\Templaza_Library')){
         }
 
         public function get_data(){
+            // Security: library items are editor-level content.
+            if ( ! current_user_can( 'edit_theme_options' ) ) {
+                wp_send_json_error( __( 'You are not allowed to do this.', 'templaza-framework' ) );
+            }
             global $wpdb;
 
             $posts  = get_posts(array(
@@ -118,9 +122,18 @@ if(!class_exists('TemPlazaFramework\Post_Type\Templaza_Library')){
         }
 
         public function remove_data(){
+            // Security: require the capability to manage theme options, a valid
+            // deletion right for the specific post, and restrict deletion to the
+            // templaza_library post type so arbitrary posts can't be deleted.
+            if ( ! current_user_can( 'edit_theme_options' ) ) {
+                wp_send_json_error( __( 'You are not allowed to do this.', 'templaza-framework' ) );
+            }
             $lib_id      = isset($_REQUEST['lib_id'])?(int) $_REQUEST['lib_id']:0;
             if(!$lib_id){
                 wp_send_json_error();
+            }
+            if ( get_post_type( $lib_id ) !== 'templaza_library' || ! current_user_can( 'delete_post', $lib_id ) ) {
+                wp_send_json_error( __( 'You are not allowed to delete this item.', 'templaza-framework' ) );
             }
             $result = wp_delete_post($lib_id);
 
@@ -133,6 +146,10 @@ if(!class_exists('TemPlazaFramework\Post_Type\Templaza_Library')){
 
         public function save_field_section(){
 
+            // Security: saving a library section creates/updates posts.
+            if ( ! current_user_can( 'edit_theme_options' ) ) {
+                wp_send_json_error( __( 'You are not allowed to do this.', 'templaza-framework' ) );
+            }
             $title      = isset($_REQUEST['title'])?sanitize_text_field($_REQUEST['title']):'';
             $alias      = !empty($title)?sanitize_title($title):'';
             $lib_type   = isset($_REQUEST['lib_type'])?sanitize_title($_REQUEST['lib_type']):'section';

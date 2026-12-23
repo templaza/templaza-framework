@@ -89,16 +89,14 @@ class Framework{
 
         // Hooks for global_colors controller
         remove_action('wp_ajax_tzfrm_global_colors_ajax_save', array('Redux_AJAX_Save', 'save'));
+        // Security: these are privileged admin-only operations. Do NOT register
+        // the wp_ajax_nopriv_* variants, otherwise unauthenticated visitors can
+        // reach them. Each handler also performs its own capability check.
         add_action( 'wp_ajax_tzfrm_global_colors_ajax_save', array($this, 'ajax_save_global_colors'));
-        add_action( 'wp_ajax_nopriv_tzfrm_global_colors_ajax_save', array($this, 'ajax_save_global_colors'));
         add_action('wp_ajax_redux_link_options-tzfrm_global_colors', array($this, 'import_global_colors_options'));
-        add_action('wp_ajax_nopriv_redux_link_options-tzfrm_global_colors', array($this, 'import_global_colors_options'));
         add_action( 'wp_ajax_redux_download_options-tzfrm_global_colors', array($this, 'ajax_download_option_global_colors'));
-        add_action( 'wp_ajax_nopriv_redux_download_options-tzfrm_global_colors', array($this, 'ajax_download_option_global_colors'));
         add_action( 'wp_ajax_templaza_send_support_email', array($this, 'templaza_send_support_email'));
-        add_action( 'wp_ajax_nopriv_templaza_send_support_email', array($this, 'templaza_send_support_email'));
         add_action( 'wp_ajax_save_license_from_templaza', array($this, 'save_license_from_templaza'));
-        add_action( 'wp_ajax_nopriv_save_license_from_templaza', array($this, 'save_license_from_templaza'));
 
 //        add_action('admin_menu', array($this, 'register_admin_menu'), 12);
 
@@ -344,6 +342,11 @@ class Framework{
      * */
     public function ajax_save_global_colors(){
         // phpcs:disable WordPress.Security.NonceVerification.Recommended, WordPress.Security.NonceVerification.Missing
+        // Security: writing the global colors config is an admin-only action.
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_send_json_error( array( 'message' => esc_html__( 'You are not allowed to do this.', 'templaza-framework' ) ) );
+        }
+
         $return_array   = array(
             'status'   => false
         );
@@ -494,6 +497,10 @@ class Framework{
      * Support send email
      * */
     public function templaza_send_support_email(){
+        // Security: only logged-in admins may send support email from the dashboard.
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_send_json_error( array( 'message' => esc_html__( 'You are not allowed to do this.', 'templaza-framework' ) ) );
+        }
         $cus_subject = isset($_POST['support_object']) ? sanitize_text_field($_POST['support_object']) : '';
         $message = isset($_POST['support_content']) ? sanitize_textarea_field($_POST['support_content']) : '';
 
@@ -545,6 +552,10 @@ class Framework{
      * Save license from templaza
      * */
     public function save_license_from_templaza(){
+        // Security: activating a license is an admin-only action.
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_send_json_error( array( 'message' => esc_html__( 'You are not allowed to do this.', 'templaza-framework' ) ) );
+        }
         $license_key = isset($_POST['license_key']) ? sanitize_text_field($_POST['license_key']) : '';
         $tz_domain = wp_parse_url( get_site_url(), PHP_URL_HOST );
         $tz_domain = preg_replace('/^www\./', '', $tz_domain);
@@ -779,7 +790,7 @@ class Framework{
         $TemplazaFrameworkUpdateChecker->setBranch('master');
 
         //Optional: If you're using a private repository, specify the access token like this:
-//        $TemplazaFrameworkUpdateChecker->setAuthentication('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');
+//        $TemplazaFrameworkUpdateChecker->setAuthentication( defined( 'TEMPLAZA_FRAMEWORK_GITHUB_TOKEN' ) ? TEMPLAZA_FRAMEWORK_GITHUB_TOKEN : '' );
         $TemplazaFrameworkUpdateChecker ->clearCachedTranslationUpdates();
     }
 
