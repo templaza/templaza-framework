@@ -67,12 +67,23 @@ if ( ! class_exists( 'Redux_Extension_TZ_Presets', false ) ) {
 		}
 
 		private function hooks(){
+		    // Security: presets read/write/delete theme option files on disk and
+		    // may fetch a remote image. These are admin-only operations, so the
+		    // wp_ajax_nopriv_* variants are intentionally NOT registered. Each
+		    // handler also enforces its own capability check.
 		    add_action('wp_ajax_templaza_framework_load_presets-'. $this->parent->args['opt_name'], array($this, 'load_presets'));
-		    add_action('wp_ajax_nopriv_templaza_framework_load_presets-'. $this->parent->args['opt_name'], array($this, 'load_presets'));
 		    add_action('wp_ajax_templaza_framework_remove_presets-'. $this->parent->args['opt_name'], array($this, 'remove_presets'));
-		    add_action('wp_ajax_nopriv_templaza_framework_remove_presets-'. $this->parent->args['opt_name'], array($this, 'remove_presets'));
 		    add_action('wp_ajax_templaza_framework_save_presets-'. $this->parent->args['opt_name'], array($this, 'save_presets'));
-		    add_action('wp_ajax_nopriv_templaza_framework_save_presets-'. $this->parent->args['opt_name'], array($this, 'save_presets'));
+        }
+
+        /**
+         * Guard: abort the AJAX request unless the current user may manage theme options.
+         */
+        private function check_presets_permission(){
+            if ( ! current_user_can( 'edit_theme_options' ) ) {
+                wp_send_json_error( array( 'message' => esc_html__( 'You are not allowed to do this.', 'templaza-framework' ) ) );
+                wp_die();
+            }
         }
 
         private function get_preset_path(){
@@ -106,6 +117,7 @@ if ( ! class_exists( 'Redux_Extension_TZ_Presets', false ) ) {
 
         public function load_presets()
         {
+            $this->check_presets_permission();
             $preset_path = $this->get_preset_path();
 
             $name       = isset($_REQUEST['name']) && !empty($_REQUEST['name'])?$_REQUEST['name']:false;
@@ -157,6 +169,7 @@ if ( ! class_exists( 'Redux_Extension_TZ_Presets', false ) ) {
 
         public function remove_presets()
         {
+            $this->check_presets_permission();
             $preset_path = $this->get_preset_path();
 
             $name       = isset($_REQUEST['name']) && !empty($_REQUEST['name'])?$_REQUEST['name']:false;
@@ -193,6 +206,7 @@ if ( ! class_exists( 'Redux_Extension_TZ_Presets', false ) ) {
 
         public function save_presets(){
 
+            $this->check_presets_permission();
             $source_file    = TEMPLAZA_FRAMEWORK_THEME_PATH_TEMPLATE_OPTION;
             $preset_path    = $this -> get_preset_path();
             // phpcs:disable WordPress.WP.AlternativeFunctions.file_system_operations_mkdir, WordPress.WP.AlternativeFunctions.unlink_unlink , WordPress.Security.NonceVerification.Recommended
@@ -236,10 +250,26 @@ if ( ! class_exists( 'Redux_Extension_TZ_Presets', false ) ) {
 
             // Upload image to theme
             if(isset($image['url']) && !empty($image['url'])){
-                $image_name = basename($image['url']);
+                // Security: only accept images that belong to this site's own
+                // uploads directory. This prevents copying an attacker-supplied
+                // remote URL (SSRF / arbitrary file fetch) into the theme folder.
+                $uploads    = wp_get_upload_dir();
+                $image_url  = esc_url_raw( $image['url'] );
+                if( empty($image_url) || strpos( $image_url, $uploads['baseurl'] ) !== 0 ){
+                    wp_send_json_error(array('message' => __('Preset saved error: Invalid image!', 'templaza-framework')));
+                    wp_die();
+                }
+                // Resolve to the local file path instead of fetching over HTTP.
+                $image_src  = str_replace( $uploads['baseurl'], $uploads['basedir'], $image_url );
+
+                $image_name = basename($image_url);
 
                 $temp       = explode('.', $image_name);
-                $img_ext    = end($temp);
+                $img_ext    = strtolower( end($temp) );
+                if( ! in_array( $img_ext, array( 'jpg', 'jpeg', 'png', 'gif', 'webp', 'svg' ), true ) ){
+                    wp_send_json_error(array('message' => __('Preset saved error: Invalid image type!', 'templaza-framework')));
+                    wp_die();
+                }
 
                 $post_type  = isset($_REQUEST['post_type']) && !empty($_REQUEST['post_type'])?$_REQUEST['post_type']:false;
                 $dest_path  = TEMPLAZA_FRAMEWORK_THEME_PATH.'/images/presets'.($post_type?'/'.$post_type:'');
@@ -257,7 +287,7 @@ if ( ! class_exists( 'Redux_Extension_TZ_Presets', false ) ) {
                     unlink($dest_path);
                 }
 
-                if(!copy($image['url'], $dest_path)){
+                if(!file_exists($image_src) || !copy($image_src, $dest_path)){
                     wp_send_json_error(array('message' => __('Preset saved error: Can not copy image!', 'templaza-framework')));
                     wp_die();
                 }

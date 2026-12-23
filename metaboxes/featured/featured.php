@@ -364,7 +364,7 @@ if(!class_exists('TemplazaFramework_MetaBox_Featured')){
             if ( ! wp_verify_nonce( $nonce_name, $nonce_action ) ) {
                 wp_die('Security issue occure, Please try again!.');
             }
-            $post_id    = isset($_GET['post'])?$_GET['post']:0;
+            $post_id    = isset($_GET['post'])?absint($_GET['post']):0;
             if(!$post_id){
                 wp_die(__('Post creation failed, could not find original post:', 'templaza-framework') . $post_id);
             }
