@@ -783,6 +783,8 @@ class TemPlazaFrameWork{
                 if(!$hthemes || !in_array(get_template(), $hthemes)) {
                     add_post_meta($pexists[0]->ID, $mkey, get_template());
                 }
+                // Options are stored per theme, so a new theme needs its own file
+                $this -> copy_default_post_options($ptype, $pexists[0] -> post_name);
                 continue;
             }
             // Create post default
@@ -808,22 +810,39 @@ class TemPlazaFrameWork{
 
 
             if(isset($post_id)){
+                $this -> copy_default_post_options($ptype, $postdata['post_name']);
+            }
+        }
+    }
 
-                // Copy json file
-                $source_file    = TEMPLAZA_FRAMEWORK_THEME_PATH_THEME_OPTION.'/'.$ptype.'/'.$postdata['post_name'].'.json';
+    /**
+     * Copy the default header or footer options to the options folder of the current theme.
+     * An existing file is never overwritten.
+     *
+     * @param string $ptype     Post type: templaza_header or templaza_footer
+     * @param string $post_name Post slug, which is also the name of the options file
+     * */
+    protected function copy_default_post_options($ptype, $post_name){
+        $dest_path  = TEMPLAZA_FRAMEWORK_THEME_PATH_TEMPLATE_OPTION.'/'.$ptype;
+        $dest_file  = $dest_path.'/'.$post_name.'.json';
 
-                if(!file_exists($source_file)) {
-                    $source_file = TEMPLAZA_FRAMEWORK_CORE_PATH . '/data-import/' . $ptype . '.json';
-                }
+        if(empty($post_name) || file_exists($dest_file)){
+            return;
+        }
 
-                $dest_file      = TEMPLAZA_FRAMEWORK_THEME_PATH_TEMPLATE_OPTION.'/'.$ptype;
-                if(!is_dir($dest_file)){
-                    wp_mkdir_p($dest_file);
-                }
-                $dest_file     .= '/'.$postdata['post_name'].'.json';
-                if(file_exists($source_file) && !file_exists($dest_file)){
+        $theme_path     = TEMPLAZA_FRAMEWORK_THEME_PATH_THEME_OPTION.'/'.$ptype;
+        $source_files   = array(
+            $theme_path.'/'.$post_name.'.json',
+            $theme_path.'/default.json',
+            TEMPLAZA_FRAMEWORK_CORE_PATH.'/data-import/'.$ptype.'.json',
+        );
+
+        foreach($source_files as $source_file){
+            if(file_exists($source_file)){
+                if(wp_mkdir_p($dest_path)){
                     copy($source_file, $dest_file);
                 }
+                return;
             }
         }
     }
