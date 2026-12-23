@@ -439,14 +439,26 @@ class TemPlazaFrameWork{
         if(class_exists( 'Advanced_Product\Advanced_Product' )){
             $this -> advanced_enqueue_scripts();
         }
+        // GSAP is only registered here. A script that needs it (a framework feature below, a theme
+        // or a plugin such as UI Pro) declares one of these handles as a dependency and WordPress
+        // loads it, with everything it depends on, on the pages that use it.
         wp_register_script( 'gsap-js', Functions::get_my_url().'/assets/js/vendor/gsap.min.js', array(), '3.13.0', true );
         wp_register_script( 'gsap-st', Functions::get_my_url().'/assets/js/vendor/ScrollTrigger.min.js', array('gsap-js'), '3.13.0', true );
         wp_register_script( 'gsap-smooth', Functions::get_my_url().'/assets/js/vendor/ScrollSmoother.min.js', array('gsap-st'), '3.13.0', true );
         wp_register_script( 'gsap-SplitText', Functions::get_my_url().'/assets/js/vendor/SplitText.min.js', array('gsap-smooth'), '3.13.0', true );
-        wp_enqueue_script( 'gsap-js');
-        wp_enqueue_script( 'gsap-st');
-        wp_enqueue_script( 'gsap-smooth');
-        wp_enqueue_script( 'gsap-SplitText');
+
+        /**
+         * Filters whether the whole GSAP bundle is loaded on every front end page.
+         *
+         * Off by default. Turn it on, here or with the "Load GSAP on every page" theme option,
+         * for custom code that calls gsap without declaring a script dependency.
+         *
+         * @param bool $load_everywhere Value of the theme option.
+         */
+        $gsap_everywhere = isset($options['enable-gsap-global'])?filter_var($options['enable-gsap-global'], FILTER_VALIDATE_BOOLEAN):false;
+        if(apply_filters('templaza-framework/enqueue_gsap', $gsap_everywhere)){
+            wp_enqueue_script( 'gsap-SplitText');
+        }
 
         $cursor_enable   = isset($options['enable-cursor-effects'])?filter_var($options['enable-cursor-effects'], FILTER_VALIDATE_BOOLEAN):false;
 
@@ -459,7 +471,7 @@ class TemPlazaFrameWork{
                 wp_register_style( 'templaza-cursor-'.$cursor_eff.'-style', Functions::get_my_url() . '/assets/css/cursor-effect/cursor-'.$cursor_eff.'.css', array(),TEMPLAZA_FRAMEWORK_VERSION );
                 wp_enqueue_style('templaza-cursor-'.$cursor_eff.'-style');
 
-                wp_register_script( 'templaza-cursor-'.$cursor_eff.'-script', Functions::get_my_url() . '/assets/js/cursor-effect/cursor-'.$cursor_eff.'.js', array('jquery'),TEMPLAZA_FRAMEWORK_VERSION,true );
+                wp_register_script( 'templaza-cursor-'.$cursor_eff.'-script', Functions::get_my_url() . '/assets/js/cursor-effect/cursor-'.$cursor_eff.'.js', array('jquery', 'gsap-js'),TEMPLAZA_FRAMEWORK_VERSION,true );
                 wp_enqueue_script( 'templaza-cursor-'.$cursor_eff.'-script');
             }
         }
@@ -468,13 +480,11 @@ class TemPlazaFrameWork{
         $header_mode    = isset($header_options['header-mode'])?$header_options['header-mode']:'';
 
         if($preloader && $preloader_animation =='charging'){
-            wp_enqueue_script( 'gsap-js');
-            wp_enqueue_script( 'gsap-st');
             wp_enqueue_script( 'gsap-scroll', Functions::get_my_url().'/assets/js/vendor/smooth-scrollbar.js', array('gsap-js'), '3.13.0', true );
-            wp_enqueue_script( 'templaza-preloader-script', Functions::get_my_url() . '/assets/js/preloader.js', array('jquery'), '3.13.0', true );
+            wp_enqueue_script( 'templaza-preloader-script', Functions::get_my_url() . '/assets/js/preloader.js', array('jquery', 'gsap-st', 'gsap-scroll'), '3.13.0', true );
         }
         if($header_mode =='headeranimation'){
-            wp_enqueue_script( 'templaza-headeranimation-script', Functions::get_my_url() . '/assets/js/headeranimation.js', array('gsap-js'), TEMPLAZA_FRAMEWORK_VERSION, true );
+            wp_enqueue_script( 'templaza-headeranimation-script', Functions::get_my_url() . '/assets/js/headeranimation.js', array('jquery', 'gsap-js'), TEMPLAZA_FRAMEWORK_VERSION, true );
         }
 
         do_action('templaza-framework/plugin/enqueue_scripts', $this);

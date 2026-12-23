@@ -46,7 +46,7 @@ Templaza_API::set_section('settings',
                 'type'     => 'switch',
                 'title'    => __( 'Preloader', 'templaza-framework' ),
                 'subtitle' => __( 'Enable or disable the preloader.', 'templaza-framework' ),
-                'default'  => true,
+                'default'  => false,
             ),
             array(
                 'id'       => 'preloader-setting',
@@ -399,6 +399,24 @@ Templaza_API::set_section('settings',
                 'resolution' => 0.1,
                 'display_value' => 'text',
                 'required' => array('cursor-effects','=',array('effect2','effect3','effect4','effect7')),
+            ),
+        )
+    )
+);
+
+// -> START Animation library
+Templaza_API::set_section('settings',
+    array(
+        'id'         => 'animation-library-settings',
+        'title'     => esc_html__('Animation Library','templaza-framework'),
+        'subsection' => true,
+        'fields'     => array(
+            array(
+                'id'       => 'enable-gsap-global',
+                'type'     => 'switch',
+                'title'    => __( 'Load GSAP on every page', 'templaza-framework' ),
+                'subtitle' => __( 'GSAP is loaded automatically on pages that use it. Enable this only when your own custom code calls gsap and animations stop working.', 'templaza-framework' ),
+                'default'  => '0',
             ),
         )
     )

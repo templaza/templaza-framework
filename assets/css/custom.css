@@ -49,3 +49,10 @@
 .preloader .percentage.processing3 {
     color: #1FCC42 !important;
 }
+/* Never leave the page covered: when a script fails before it can hide the preloader, remove it after 4 seconds. */
+#templaza-preloader {
+    animation: templaza-preloader-failsafe 0s linear 4s forwards;
+}
+@keyframes templaza-preloader-failsafe {
+    to { visibility: hidden; pointer-events: none; }
+}
