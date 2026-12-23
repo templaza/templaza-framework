@@ -908,7 +908,7 @@ class Framework{
 
     public function enqueue(){
         wp_register_script(TEMPLAZA_FRAMEWORK_NAME.'__js', Functions::get_my_frame_url().'/assets/js/core.js',
-            array('jquery'), Functions::get_my_version().time(), true);
+            array('jquery'), Functions::get_my_version(), true);
         wp_register_script(TEMPLAZA_FRAMEWORK_NAME.'_uikit_js', Functions::get_my_url().'/assets/js/vendor/uikit.min.js', array(), Functions::get_my_version(), true);
         wp_enqueue_script(TEMPLAZA_FRAMEWORK_NAME.'_uikit_js');
         wp_register_script(TEMPLAZA_FRAMEWORK_NAME.'_uikit_icon_js', Functions::get_my_url().'/assets/js/vendor/uikit-icons.min.js', array(), Functions::get_my_version(), true);
@@ -922,7 +922,7 @@ class Framework{
             array(TEMPLAZA_FRAMEWORK_NAME.'__css-fontawesome'), Functions::get_my_version());
         wp_register_style(TEMPLAZA_FRAMEWORK_NAME.'__css',
             Functions::get_my_frame_url().'/assets/css/update.css',
-            array(TEMPLAZA_FRAMEWORK_NAME.'__css-update'), Functions::get_my_version().time());
+            array(TEMPLAZA_FRAMEWORK_NAME.'__css-update'), Functions::get_my_version());
 
         wp_localize_script(
             TEMPLAZA_FRAMEWORK_NAME.'__js',

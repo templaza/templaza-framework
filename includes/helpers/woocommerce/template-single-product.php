@@ -684,7 +684,7 @@ class Templaza_Single_Product {
             $templaza_options = Functions::get_theme_options();
         }
         if(isset($_GET['single_layout'])){
-            $product_layout = $_GET['single_layout'];
+            $product_layout = sanitize_key($_GET['single_layout']);
         }else{
             $product_layout        = isset($templaza_options['templaza-shop-single-layout'])?$templaza_options['templaza-shop-single-layout']:'layout-1';
         }

@@ -14,7 +14,7 @@ if ( !class_exists( 'TemPlazaFramework\TemPlazaFramework' )){
 }
 // phpcs:disable WordPress.Security.NonceVerification.Recommended
 if(isset($_GET['customfield_layout'])){
-    $ap_single_customfield_layout = $_GET['customfield_layout'];
+    $ap_single_customfield_layout = sanitize_key($_GET['customfield_layout']);
 }else {
     $ap_single_customfield_layout = isset($templaza_options['ap_product-single-customfield-style']) ? $templaza_options['ap_product-single-customfield-style'] : 'style1';
 }

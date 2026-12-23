@@ -18,7 +18,7 @@ if($post_type == 'post' || $wp_query->found_posts ==0){
 }
 // phpcs:disable WordPress.Security.NonceVerification.Recommended
 if(isset($_GET['view'])){
-    $blog_layout = $_GET['view'];
+    $blog_layout = sanitize_key($_GET['view']);
 }else{
     $blog_layout        = $options[$prefix.'-layout'];
 }
