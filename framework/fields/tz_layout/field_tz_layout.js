@@ -1322,6 +1322,7 @@
                         $.post(ajaxurl,{
                             // "action": "templaza-framework/field/tz_layout/action/templa",
                             "action": "templaza-framework/post_type/templaza_library/get_data",
+                            "nonce": templaza_field_tz_layout.library_nonce,
                             "post_type": "templaza_library",
                             "editor_post_id": "",
                         }, function(response){
@@ -1436,6 +1437,7 @@
                                                 }).then(function () {
                                                     $.post(ajaxurl, {
                                                         "action": "templaza-framework/post_type/templaza_library/remove_data",
+                                                        "nonce": templaza_field_tz_layout.library_nonce,
                                                         "post_type": "templaza_library",
                                                         "lib_id": __item.lib_id,
                                                     }, function (response) {
@@ -1573,6 +1575,7 @@
                                 post_type: "templaza_library",
                                 title: name,
                                 action: "templaza-framework/field/tz_layout/action/save_section",
+                                nonce: templaza_field_tz_layout.library_nonce,
                                 section: JSON.stringify(__sec_settings),
                             }
                         }).done(function(response){

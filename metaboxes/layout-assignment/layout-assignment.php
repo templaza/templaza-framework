@@ -536,16 +536,19 @@ if(!class_exists('TemplazaFramework_MetaBox_Layout_Assignment')){
 
                 $query  = 'DELETE pm';
                 $query .= ' FROM ' . $wpdb->postmeta.' AS pm';
-                $query .= ' INNER JOIN '.$wpdb -> posts.' AS p ON p.ID = pm.post_id AND p.post_type="'.$assign_ptype.'"';
-                $query .= ' WHERE (pm.meta_key="' . $meta_key . '"';
-                $query .= ' AND pm.meta_value ="' . $post -> post_name . '")';
-                $query .= ' AND (pm.meta_key="_' . $assign_ptype . '__theme" AND pm.meta_value ="'.get_template().'")';
+                $query .= ' INNER JOIN '.$wpdb -> posts.' AS p ON p.ID = pm.post_id AND p.post_type=%s';
+                $query .= ' WHERE (pm.meta_key=%s';
+                $query .= ' AND pm.meta_value =%s)';
+                $query .= ' AND (pm.meta_key=%s AND pm.meta_value =%s)';
+                $query_args = array($assign_ptype, $meta_key, $post -> post_name,
+                    '_' . $assign_ptype . '__theme', get_template());
 
                 if(!empty($assign_post) && !is_wp_error($assign_post)) {
-                    $query .= ' AND pm.post_id <> ' . $assign_post[0] -> ID;
+                    $query .= ' AND pm.post_id <> %d';
+                    $query_args[]   = $assign_post[0] -> ID;
                 }
 
-                $wpdb ->query($query);
+                $wpdb ->query($wpdb -> prepare($query, $query_args));
 
                 if(!empty($value) && !empty($assign_post) && !is_wp_error($assign_post)) {
                     $old_meta_value = get_post_meta($assign_post[0] -> ID, $meta_key, true);
@@ -588,18 +591,24 @@ if(!class_exists('TemplazaFramework_MetaBox_Layout_Assignment')){
                 // Remove value without post id
                 $query  = 'DELETE pm';
                 $query .= ' FROM ' . $wpdb->postmeta.' AS pm';
-                $query .= ' INNER JOIN '.$wpdb -> posts.' AS p ON p.ID = pm.post_id AND p.post_type="'.$post_type.'"';
-                $query .= ' WHERE (pm.meta_key="' . $name . '"';
-                $query .= ' AND pm.meta_value IN("' . implode('","',$value ). '"))';
+                $value  = array_values((array) $value);
+                $query .= ' INNER JOIN '.$wpdb -> posts.' AS p ON p.ID = pm.post_id AND p.post_type=%s';
+                $query .= ' WHERE (pm.meta_key=%s';
+                $query .= ' AND pm.meta_value IN(' . implode(',', array_fill(0, count($value), '%s')) . '))';
+                $query_args = array_merge(array($post_type, $name), $value);
 
                 $sub_query = '   SELECT pm2.post_id';
                 $sub_query .= '   FROM (SELECT * FROM '.$wpdb ->postmeta.') AS pm2';
-                $sub_query .= '   INNER JOIN '.$wpdb ->posts.' AS p2 ON p2.ID = pm2.post_id AND p2.post_type="'.$post_type.'"';
-                $sub_query .= '   WHERE (pm2.meta_key="_' . $post_type . '__theme" AND pm2.meta_value ="'.get_template().'")';
-                $sub_query .= '   AND pm2.post_id <> '.$post_id;
+                $sub_query .= '   INNER JOIN '.$wpdb ->posts.' AS p2 ON p2.ID = pm2.post_id AND p2.post_type=%s';
+                $sub_query .= '   WHERE (pm2.meta_key=%s AND pm2.meta_value =%s)';
+                $sub_query .= '   AND pm2.post_id <> %d';
                 $query .= ' AND pm.post_id IN('.$sub_query.')';
+                $query_args[]   = $post_type;
+                $query_args[]   = '_' . $post_type . '__theme';
+                $query_args[]   = get_template();
+                $query_args[]   = $post_id;
 
-                $wpdb ->query($query);
+                $wpdb ->query($wpdb -> prepare($query, $query_args));
 
                 $result = true;
                 return $result;
@@ -672,18 +681,19 @@ if(!class_exists('TemplazaFramework_MetaBox_Layout_Assignment')){
             $post_type  = get_post_type($post_id);
 
             $query  = 'UPDATE '.$wpdb -> postmeta.' AS pm';
-            $query .= ' INNER JOIN '.$wpdb -> posts.' AS p ON p.ID = pm.post_id AND p.post_type="'.$post_type.'"';
+            $query .= ' INNER JOIN '.$wpdb -> posts.' AS p ON p.ID = pm.post_id AND p.post_type=%s';
             $query .= ' SET pm.meta_value=0';
-            $query .= ' WHERE (pm.meta_key="__home" AND pm.post_id <> '.$post_id.')';
+            $query .= ' WHERE (pm.meta_key="__home" AND pm.post_id <> %d)';
 
             $sub_query = '   SELECT pm2.post_id';
             $sub_query .= '   FROM (SELECT * FROM '.$wpdb ->postmeta.') AS pm2';
-            $sub_query .= '   INNER JOIN '.$wpdb ->posts.' AS p2 ON p2.ID = pm2.post_id AND p2.post_type="'.$post_type.'"';
-            $sub_query .= '   WHERE (pm2.meta_key="_' . $post_type . '__theme" AND pm2.meta_value ="'.get_template().'")';
-            $sub_query .= '   AND pm2.post_id <> '.$post_id;
+            $sub_query .= '   INNER JOIN '.$wpdb ->posts.' AS p2 ON p2.ID = pm2.post_id AND p2.post_type=%s';
+            $sub_query .= '   WHERE (pm2.meta_key=%s AND pm2.meta_value =%s)';
+            $sub_query .= '   AND pm2.post_id <> %d';
             $query .= ' AND pm.post_id IN('.$sub_query.')';
 
-            $wpdb ->query($query);
+            $wpdb ->query($wpdb -> prepare($query, $post_type, $post_id, $post_type,
+                '_' . $post_type . '__theme', get_template(), $post_id));
         }
     }
 }
