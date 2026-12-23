@@ -21,7 +21,7 @@ if(is_post_type_archive('product')){
     $ap_loop_layout = isset($templaza_options['ap_product-loop-layout']) ? $templaza_options['ap_product-loop-layout'] : 'style1';
 }else{
     if(isset($_GET['product_loop'])){
-        $ap_loop_layout = $_GET['product_loop'];
+        $ap_loop_layout = sanitize_key($_GET['product_loop']);
     }elseif(isset($args['product_loop'])) {
         if($args['product_loop'] == 'archive'){
             $ap_loop_layout = isset($templaza_options['ap_product-loop-layout']) ? $templaza_options['ap_product-loop-layout'] : 'style1';

@@ -15,7 +15,7 @@ if ( !class_exists( 'TemPlazaFramework\TemPlazaFramework' )){
 }
 // phpcs:disable WordPress.Security.NonceVerification.Recommended, WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in, WordPress.DB.SlowDBQuery.slow_db_query_tax_query
 if(isset($_GET['product_loop'])){
-    $ap_loop_layout = $_GET['product_loop'];
+    $ap_loop_layout = sanitize_key($_GET['product_loop']);
 }else {
     $ap_loop_layout = isset($templaza_options['ap_product-loop-layout']) ? $templaza_options['ap_product-loop-layout'] : 'style1';
 }

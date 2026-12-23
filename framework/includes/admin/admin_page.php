@@ -154,7 +154,7 @@ if(!class_exists('TemPlazaFramework\Admin\Admin_Page')){
 
             wp_enqueue_script('tzinst-admin-js__hearbeat',
                 Functions::get_my_frame_url().'/assets/js/heartbeat.js',
-                array(), Functions::get_my_version().time(),false);
+                array(), Functions::get_my_version(),false);
             wp_register_script( 'tzinst-admin-js__hearbeat', '' ,array(),Functions::get_my_version(), false);
             wp_localize_script('tzinst-admin-js__hearbeat', 'tzinst_heartbeat_ajax', array(
                 'page' => 'tzinst-dashboard',

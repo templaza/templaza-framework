@@ -36,6 +36,11 @@ class Templates{
             if ( ! $template_name ) {
                 continue;
             }
+            // Security: block path traversal / null-byte injection in template
+            // names (some callers build these from request parameters).
+            if ( strpos( $template_name, "\0" ) !== false || strpos( $template_name, '..' ) !== false ) {
+                continue;
+            }
             $template_name  = $base.'/'.$template_name;
             if(!preg_match('/\.php$/i', $template_name)){
                 $template_name  .= '.php';
@@ -224,11 +229,12 @@ class Templates{
                 file_put_contents($css_path . '/' . $css, $content);
             }
         } catch (\Exception $e) {
-            print_r($e);
-            exit;
-            echo '<h1>' . esc_html($e->getMessage()) . '</h1>';
-            echo '<h3>' . esc_html($e->getFile()) . ' in ' . esc_html($e->getLine()) . '</h3>';
-            exit;
+            // Security: do not dump the exception to output (information
+            // disclosure). Log it and fail gracefully so the page keeps rendering.
+            if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+                error_log( 'TemPlaza Framework SCSS compile error: ' . $e->getMessage()
+                    . ' in ' . $e->getFile() . ':' . $e->getLine() );
+            }
         }
     }
 

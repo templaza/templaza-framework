@@ -11,7 +11,7 @@ if ( !class_exists( 'TemPlazaFramework\TemPlazaFramework' )){
 }
 // phpcs:disable WordPress.Security.NonceVerification.Recommended
 if(isset($_GET['single_layout'])){
-    $ap_single_layout = $_GET['single_layout'];
+    $ap_single_layout = sanitize_key($_GET['single_layout']);
 }else {
     $ap_single_layout = isset($templaza_options['ap_product-single-layout']) ? $templaza_options['ap_product-single-layout'] : 'style1';
 }

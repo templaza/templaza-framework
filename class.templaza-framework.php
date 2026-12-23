@@ -474,7 +474,7 @@ class TemPlazaFrameWork{
             wp_enqueue_script( 'templaza-preloader-script', Functions::get_my_url() . '/assets/js/preloader.js', array('jquery'), '3.13.0', true );
         }
         if($header_mode =='headeranimation'){
-            wp_enqueue_script( 'templaza-headeranimation-script', Functions::get_my_url() . '/assets/js/headeranimation.js', array('gsap-js'), time(), true );
+            wp_enqueue_script( 'templaza-headeranimation-script', Functions::get_my_url() . '/assets/js/headeranimation.js', array('gsap-js'), TEMPLAZA_FRAMEWORK_VERSION, true );
         }
 
         do_action('templaza-framework/plugin/enqueue_scripts', $this);
@@ -846,7 +846,14 @@ class TemPlazaFrameWork{
         return $profile_fields;
     }
     public function templaza_mime_types( $mimes ){
-        $mimes['svg'] = 'image/svg+xml';
+        // Security: SVG files can carry scripts (stored XSS). Only allow the SVG
+        // mime type for users trusted to upload raw markup, and let the upload be
+        // turned off entirely via the templaza_framework_allow_svg_upload filter.
+        $allow_svg = current_user_can( 'manage_options' ) || current_user_can( 'unfiltered_html' );
+        $allow_svg = apply_filters( 'templaza_framework_allow_svg_upload', $allow_svg );
+        if ( $allow_svg ) {
+            $mimes['svg'] = 'image/svg+xml';
+        }
         return $mimes;
     }
 
