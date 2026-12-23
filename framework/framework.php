@@ -135,6 +135,8 @@ class Framework{
 
             $glb_args   = $this -> get_arguments();
             add_action('update_option_'.$glb_args['opt_name'], array($this, 'save_settings_to_file'),10,2);
+            // The first save creates the option, so WordPress fires add_option_* instead of update_option_*
+            add_action('add_option_'.$glb_args['opt_name'], array($this, 'save_settings_to_file'),10,2);
 
 
             add_filter('upgrader_source_selection', array($this, 'theme_redownload_child_package'), 10, 4);
@@ -388,23 +390,30 @@ class Framework{
 
             $redux = \Redux::instance( sanitize_text_field( wp_unslash( $_POST['opt_name'] ) ) );
             if ( 'success' === $return_array['status'] ) {
-                if(!$redux -> transients){
-                    $redux -> transients    = array();
-                }
-//                        $redux -> transients['last_save'] = time();
-                $redux -> transients['last_save_mode'] = 'normal';
-//                        $redux -> transients['changed_values'] = $values;
-//                        $redux -> transients['last_compiler'] = time();
-//                        $redux -> transients['last_import'] = time();
-                if(!$redux -> transient_class){
-                    $redux -> transient_class   = new \Redux_Transients($redux);
-                }
+                // Redux::instance() returns an empty Redux_Instances object if the option panel
+                // was not registered in this request, and Redux_Panel can not work with it.
+                if($redux instanceof \ReduxFramework) {
+                    if(!$redux -> transients){
+                        $redux -> transients    = array();
+                    }
+    //                        $redux -> transients['last_save'] = time();
+                    $redux -> transients['last_save_mode'] = 'normal';
+    //                        $redux -> transients['changed_values'] = $values;
+    //                        $redux -> transients['last_compiler'] = time();
+    //                        $redux -> transients['last_import'] = time();
+                    if(!$redux -> transient_class){
+                        $redux -> transient_class   = new \Redux_Transients($redux);
+                    }
 
-                $panel = new \Redux_Panel( $redux );
-                ob_start();
-                $panel->notification_bar();
-                $notification_bar = ob_get_contents();
-                ob_end_clean();
+                    $panel = new \Redux_Panel( $redux );
+                    ob_start();
+                    $panel->notification_bar();
+                    $notification_bar = ob_get_contents();
+                    ob_end_clean();
+                }else{
+                    $notification_bar = '<div class="saved_notice admin-notice notice-green"><strong>'
+                        .esc_html__('Settings Saved!', 'templaza-framework').'</strong></div>';
+                }
                 $return_array['notification_bar'] = $notification_bar;
             }
 

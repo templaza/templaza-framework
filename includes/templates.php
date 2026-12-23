@@ -223,7 +223,7 @@ class Templates{
             $content = $scss -> compileString('@import "' . $sass . '";') -> getCss();
 
             if(!is_dir($css_path)) {
-                $wp_filesystem -> mkdir($css_path, 775, true);
+                wp_mkdir_p($css_path);
             }
             if(is_dir($css_path)) {
                 file_put_contents($css_path . '/' . $css, $content);
