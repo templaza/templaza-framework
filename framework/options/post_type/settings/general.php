@@ -57,7 +57,7 @@ Templaza_API::set_section('settings',
                 'type'     => 'switch',
                 'title'    => __( 'Preloader', 'templaza-framework' ),
                 'subtitle' => __( 'Enable or disable the preloader.', 'templaza-framework' ),
-                'default'  => true,
+                'default'  => false,
             ),
             array(
                 'id'       => 'preloader-setting',

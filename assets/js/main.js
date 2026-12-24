@@ -203,6 +203,9 @@
         initHeader();
         // initTooltip();
         deviceBreakpoint(false);
+        // The page can be read once the document is parsed: do not keep it covered
+        // until every image, font and third party script has finished loading.
+        initPreloader();
     };
 
     var winLoad = function () {
