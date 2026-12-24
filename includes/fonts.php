@@ -135,7 +135,8 @@ class Fonts{
         if ( ! empty( $subsets ) ) {
             $link .= '&subset=' . implode( ',', $subsets );
         }
-//        $link .= '&display=' . $this->parent->args['font_display'];
+        // Show text in a fallback font while the web font is loading.
+        $link .= '&display=swap';
 
         return 'https://fonts.googleapis.com/css?family=' . $link;
     }

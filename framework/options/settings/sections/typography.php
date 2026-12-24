@@ -12,6 +12,13 @@ Templaza_API::set_section('settings',
         'desc'   => __( 'These settings control the typography', 'templaza-framework' ),
         'icon'   => 'el el-font',
         'fields' => array(
+            array(
+                'id'       => 'google-fonts-local',
+                'type'     => 'switch',
+                'title'    => __( 'Host Google Fonts locally', 'templaza-framework' ),
+                'subtitle' => __( 'Download the Google Fonts used on the site to the uploads folder and serve them from there. Visitors then make no request to Google. Until the download is finished the fonts are still loaded from Google.', 'templaza-framework' ),
+                'default'  => '1',
+            ),
         )
     )
 );
