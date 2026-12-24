@@ -12,6 +12,7 @@ require_once __DIR__.'/post_typefunctions.php';
 require_once __DIR__.'/menu.php';
 require_once __DIR__.'/templates.php';
 require_once __DIR__.'/fonts.php';
+require_once __DIR__.'/local_fonts.php';
 require_once __DIR__.'/shortcode.php';
 require_once __DIR__.'/gutenberg.php';
 require_once __DIR__.'/widget.php';

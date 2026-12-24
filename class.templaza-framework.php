@@ -376,11 +376,18 @@ class TemPlazaFrameWork{
         wp_enqueue_style(TEMPLAZA_FRAMEWORK_THEME_DIR_NAME.'__tzfrm-preloader-custom', Functions::get_my_url() . '/assets/css/custom.css', array(), TEMPLAZA_FRAMEWORK_VERSION);
         wp_enqueue_style(TEMPLAZA_FRAMEWORK_THEME_DIR_NAME.'__tzfrm-widget', $theme_css_uri.'/'.$widget_css, array(), TEMPLAZA_FRAMEWORK_VERSION);
 
+        $options    = Functions::get_global_settings();
+
         if($google_link = Fonts::make_google_web_font_link()){
-            wp_enqueue_style('templaza-google-font', $google_link, array(),TEMPLAZA_FRAMEWORK_VERSION);
+            // Serve the fonts from the uploads folder once they are downloaded, from Google until then
+            $local_link = LocalFonts::is_enabled($options)?LocalFonts::get_stylesheet_url($google_link):false;
+            if($local_link){
+                wp_enqueue_style('templaza-google-font', $local_link, array(), null);
+            }else{
+                wp_enqueue_style('templaza-google-font', $google_link, array(), null);
+            }
         }
 
-        $options    = Functions::get_global_settings();
         $header_options    = Functions::get_header_options();
         $dev_mode   = isset($options['dev-mode'])?filter_var($options['dev-mode'], FILTER_VALIDATE_BOOLEAN):false;
 
