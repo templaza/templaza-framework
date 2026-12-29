@@ -584,6 +584,8 @@ class Framework{
                 'body' => array(
                     'key' => $license_key,
                     'domain'      => $tz_domain,
+                    // The product this site runs on, so that the server can tell whether the license covers it
+                    'produce'     => apply_filters('templaza-framework/theme-produce', 'wp_'.$theme -> get_template()),
                 )
             ));
 

@@ -27,6 +27,10 @@ if(!class_exists('TemPlazaFramework\Helpers\HelperLicense')){
             if($license && !isset($license['purchase_code'])){
                 $license['purchase_code']   = '';
             }
+            // A license saved before license types existed has no type: the templates read this key
+            if(is_array($license) && !isset($license['license_type'])){
+                $license['license_type']    = '';
+            }
             self::$cache[$store_id] = $license;
             return self::$cache[$store_id];
         }
