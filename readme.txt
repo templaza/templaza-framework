@@ -51,6 +51,7 @@ Automatic updates should work smoothly, but we still recommend you back up your 
     - Reject template names that point outside the template folders
 - Fix bugs:
     - Fix installing and updating a theme with a TemPlaza license key
+    - Fix fatal error when installing a theme from the Themes page on sites where the WordPress upgrader is not loaded
     - Show the message of templaza.com when a license, theme or demo data request is refused
     - Fix error 500 when saving global colors with Redux 4.5.20
     - Fix fatal error on the front end before WordPress 6.8 and when Redux is not active
