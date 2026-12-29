@@ -546,8 +546,8 @@ class Templates{
                     if(!is_file($frm_file)){
                         continue;
                     }
-                    $css_name .= md5_file($frm_file);
-                    $css_name .= md5(filesize($frm_file));
+                    // Path, size and time of change say whether a file changed, without reading it on every page view
+                    $css_name .= $frm_file.':'.filesize($frm_file).':'.filemtime($frm_file).';';
                 }
             }
         }
@@ -559,8 +559,7 @@ class Templates{
                     if(!is_file($file)){
                         continue;
                     }
-                    $css_name .= md5_file($file);
-                    $css_name .= md5(filesize($file));
+                    $css_name .= $file.':'.filesize($file).':'.filemtime($file).';';
                 }
             }
         }

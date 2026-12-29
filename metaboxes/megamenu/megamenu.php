@@ -16,6 +16,10 @@ if(!class_exists('TemplazaFramework_MetaBox_MegaMenu')){
         protected $opt_name;
 
         protected $loop_fields;
+
+        // Front end: ids of menu items by slug, and whether the hook that uses them is added
+        protected $menu_ids_by_slug    = array();
+        protected $each_element_hooked = false;
         // phpcs:disable WordPress.WP.AlternativeFunctions.json_encode_json_encode, WordPress.Security.NonceVerification.Recommended, WordPress.Security.NonceVerification.Missing
 
         public function __construct($post_type, &$framework = null)
@@ -778,11 +782,23 @@ Flyout Menu: When used in the flyout menu, the image will be shown full screen w
 
                 $settings  = isset($meta_options['tz_megamenu_meta'])?json_decode($meta_options['tz_megamenu_meta'], true):array();
 
-                // Hook to change menu id to menu slug of megamenu menu item element
-                add_filter('templaza-framework/metabox/'.$this -> get_meta_box_name()
-                    .'/element/each', function($element){
-                    return $this -> change_to_menu_id($element);
-                }, 10);
+                // The items of this menu already carry their slug: remember them, so that a megamenu
+                // element finds its menu item without a query
+                foreach ( $items as $item ) {
+                    if(isset($item -> post_name) && $item -> post_name !== ''){
+                        $this -> menu_ids_by_slug[$item -> post_name]   = (int) $item -> ID;
+                    }
+                }
+
+                // Hook to change menu id to menu slug of megamenu menu item element.
+                // Added once: a page shows several menus, and each one used to add the hook again.
+                if(!$this -> each_element_hooked){
+                    $this -> each_element_hooked = true;
+                    add_filter('templaza-framework/metabox/'.$this -> get_meta_box_name()
+                        .'/element/each', function($element){
+                        return $this -> change_to_menu_id($element);
+                    }, 10);
+                }
 
                 foreach ( $items as $item ) {
                     $saved_settings = array_filter( (array) get_post_meta( $item->ID, '_templaza_megamenu_settings', true ) );
@@ -809,14 +825,22 @@ Flyout Menu: When used in the flyout menu, the image will be shown full screen w
 
         public function change_to_menu_id($element){
             if($element && $element['type'] == 'megamenu_menu_item' && isset($element['menu_slug'])){
-                $menu   = get_posts(array(
-                    'name'      => $element['menu_slug'],
-                    'post_type' => 'nav_menu_item',
-                    'numberposts' => 1
-                ));
+                $slug   = $element['menu_slug'];
 
-                if(count($menu) && $menu[0] -> post_name == $element['menu_slug']){
-                    $element['menu_id'] = $menu[0] -> ID;
+                // Ask the database only for a slug that is not among the menu items seen so far, and only once
+                if(!array_key_exists($slug, $this -> menu_ids_by_slug)){
+                    $menu   = get_posts(array(
+                        'name'      => $slug,
+                        'post_type' => 'nav_menu_item',
+                        'numberposts' => 1
+                    ));
+
+                    $this -> menu_ids_by_slug[$slug]   = (count($menu) && $menu[0] -> post_name == $slug)
+                        ?(int) $menu[0] -> ID:0;
+                }
+
+                if($this -> menu_ids_by_slug[$slug]){
+                    $element['menu_id'] = $this -> menu_ids_by_slug[$slug];
                     unset($element['menu_slug']);
                 }
             }

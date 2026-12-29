@@ -9,7 +9,7 @@ use TemPlazaFramework\Admin\Admin_Page_Function;
 
 $items  = method_exists($this, 'get_theme_demo_datas')?$this -> get_theme_demo_datas():array();
 $license    = HelperLicense::get_license($this -> theme_name);
-if($license['license_type']=='tz_membership'){
+if(HelperLicense::get_license_type($this -> theme_name)=='tz_membership'){
  $license_ac = '';
 }else{
     $license_ac = 'no-license';

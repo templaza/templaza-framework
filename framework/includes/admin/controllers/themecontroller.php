@@ -94,15 +94,14 @@ if(!class_exists('TemPlazaFramework\Admin\Controller\ThemeController')){
 
             $purchase_code  = HelperLicense::get_purchase_code($theme);
 
-            $postdata =array(
+            $postdata =array_merge(array(
                 'option'        => 'com_tz_membership',
                 'task'          => 'download.package',
                 'produce'       => $produce,
                 'purchase_code' => $purchase_code,
                 'step'          => $step,
                 'type'          => $pack,
-                'domain'        => get_site_url()
-            );
+            ), HelperLicense::get_request_data($theme));
 
             $app        = Application::get_instance();
             $redirect   = admin_url('admin.php?page='
@@ -132,17 +131,17 @@ if(!class_exists('TemPlazaFramework\Admin\Controller\ThemeController')){
                 $body   = $response['body']; // use the content
                 $header = $response['headers']; // array of http header lines
 
-                if ($header['content-type'] == 'application/json') {
-                    $body = json_decode($body);
-                    if ($body->code == 400 && $body->success == false) {
-                        $app -> enqueue_message(esc_html($body->message), 'error');
+                // A refusal of the server (wrong license, domain not registered...) is not a package
+                $remote_error   = HelperLicense::get_remote_error($response);
+                if ($remote_error !== '') {
+                    $remote_error   = wp_kses_post($remote_error);
+                    $app -> enqueue_message($remote_error, 'error');
 
-                        $this->info->set_message(esc_html($body->message), true);
-                        $this -> info -> set('redirect', $redirect);
+                    $this->info->set_message($remote_error, true);
+                    $this -> info -> set('redirect', $redirect);
 
-                        echo $this->info->output(true);
-                        die();
-                    }
+                    echo $this->info->output(true);
+                    die();
                 }
 
                 if (!is_dir($upgrade_folder)) {

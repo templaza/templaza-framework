@@ -246,8 +246,7 @@ if(!class_exists('TemPlazaFramework\Admin\Admin_Page')){
                 $result['auth_check']  = true;
             }
 
-            $license    = HelperLicense::get_license($this -> theme_name);
-            if($license['license_type']=='tz_membership'){
+            if(HelperLicense::get_license_type($this -> theme_name)=='tz_membership'){
                 $result['auth_check']  = true;
             }
 

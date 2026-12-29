@@ -881,7 +881,7 @@ class Templaza_Product_Loop {
 				do_action( 'templaza_product_loop_thumbnail' );
 				echo '</div>';
 				break;
-			case 'zoom';
+			case 'zoom':
 				echo '<div class="product-thumbnail">';
 				$image = wp_get_attachment_image_src( get_post_thumbnail_id(), 'full' );
 

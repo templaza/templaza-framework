@@ -5,7 +5,7 @@ defined( 'ABSPATH' ) || exit;
 use TemPlazaFramework\Helpers\HelperLicense;
 $license    = HelperLicense::get_license($this -> theme_name);
 $active_class = '';
-if($license['license_type']=='tz_membership'){
+if(HelperLicense::get_license_type($this -> theme_name)=='tz_membership'){
     $active_class = 'uk-active';
 }
 ?>
