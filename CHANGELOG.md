@@ -1,5 +1,39 @@
 # Changelog
 
+## Version 1.5.9 - December 29, 2026
+
+**Security:**
+
+- Require the right capability for the global colors, support email, license, layout library and presets AJAX actions, and check a nonce in the license, support email, layout library, presets and widget clone actions
+- Prepare the database queries for post duplication and layout assignment
+- Allow SVG uploads only for users who can manage options or post unfiltered HTML
+- Reject template names that point outside the template folders
+
+**Fix bugs:**
+
+- Fix installing and updating a theme with a TemPlaza license key
+- Show the message of templaza.com when a license, theme or demo data request is refused
+- Fix error 500 when saving global colors with Redux 4.5.20
+- Fix fatal error on the front end before WordPress 6.8 and when Redux is not active
+- Fix theme settings not applied on the first save
+- Fix default header and footer when switching theme
+- Fix Redux JS errors in the post editor
+- Fix documentation link and help text of Custom CSS/JS
+
+**Improvement:**
+
+- Reduce file reads and database queries on every page (SCSS check and mega menu)
+- Load GSAP only on pages that use it
+- Hide the preloader as soon as the page is ready, and turn it off by default when the option was never saved
+- Let browsers cache the scripts and styles of the plugin
+
+**Added:**
+
+- Add option "Host Google Fonts locally", enabled by default
+- Add option "Load GSAP on every page" for custom code that uses GSAP
+
+Changes of versions 1.2.3 to 1.5.8 are listed in the [releases](https://github.com/templaza/templaza-framework/releases).
+
 ## Version 1.2.2 - November 13, 2024
 
 **Fix bugs:**
