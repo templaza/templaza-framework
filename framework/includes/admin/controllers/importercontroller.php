@@ -1443,6 +1443,9 @@ if(!class_exists('TemPlazaFramework\Admin\Controller\ImporterController')){
                 && $theme_pack -> get('Version')){
 
                 // Install theme downloaded
+                // An AJAX request does not load the WordPress upgrader on its own
+                require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
+
                 $overwrite  = 'update-theme';
                 $skin       = new \WP_Ajax_Upgrader_Skin();
                 $upgrader   = new \Theme_Upgrader($skin);
