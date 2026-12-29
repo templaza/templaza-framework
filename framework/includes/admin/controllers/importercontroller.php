@@ -336,11 +336,7 @@ if(!class_exists('TemPlazaFramework\Admin\Controller\ImporterController')){
                 $pack_main      = isset($_POST['pack_main'])?$_POST['pack_main']:'';
                 $security       = $_POST['security'];
                 $action_import  = isset($_POST['action_import'])?$_POST['action_import']:null;
-                $license_type = '';
-                $license    = HelperLicense::get_license($theme);
-                if($license['license_type']=='tz_membership'){
-                    $license_type = 'tz_membership';
-                }
+                $license_type = HelperLicense::get_license_type($theme);
 
                 \WP_Filesystem();
                 global $wp_filesystem;
@@ -423,17 +419,18 @@ if(!class_exists('TemPlazaFramework\Admin\Controller\ImporterController')){
                             );
                             if (is_wp_error($response)) {
                                 $this -> info -> set_message(esc_html($response -> get_error_message()), true);
+                                echo $this -> info -> output(true);
+                                die();
                             }
                             $header = $response['headers']; // array of http header lines
                             $body = $response['body'];
                         }
-                        if($header['content-type'] == 'application/json'){
-                            $body   = json_decode($body);
-                            if($body -> code == 400 && $body -> success == false){
-                                $this -> info -> set_message(esc_html($body -> message), true);
-                                echo $this -> info -> output(true);
-                                die();
-                            }
+                        // A refusal of the server (wrong license, domain not registered...) is not a package
+                        $remote_error   = HelperLicense::get_remote_error($response);
+                        if($remote_error !== ''){
+                            $this -> info -> set_message(wp_kses_post($remote_error), true);
+                            echo $this -> info -> output(true);
+                            die();
                         }
 
                         if(!is_dir($upgrade_folder)){

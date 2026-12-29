@@ -244,14 +244,13 @@ class Framework{
 
     protected function download_package_file($produce, $type, $purchase_code, &$step){
 
-        $postdata =array(
+        $postdata =array_merge(array(
             'task'          => 'download.package',
             'produce'       => $produce,
             'purchase_code' => $purchase_code,
             'step'          => $step,
             'type'          => $type,
-            'domain'        => get_site_url()
-        );
+        ), HelperLicense::get_request_data(wp_get_theme() -> get_stylesheet()));
         $url            = TEMPLAZA_FRAMEWORK_INSTALLATION_API_DOMAIN.'/index.php?option=com_tz_membership';
 
         try {
@@ -269,7 +268,8 @@ class Framework{
                 )
             );
 
-            if(is_wp_error($response)){
+            // A refusal of the server (wrong license, domain not registered...) is not a package
+            if(HelperLicense::get_remote_error($response) !== ''){
                 return false;
             }
 
@@ -280,13 +280,6 @@ class Framework{
 
             $header = $response['headers']; // array of http header lines
             $body   = $response['body']; // use the content
-
-            if($header['content-type'] == 'application/json'){
-                $body   = json_decode($body);
-                if($body -> code == 400 && $body -> success == false){
-                    return false;
-                }
-            }
 
             if($step == 1 && file_exists($filePath)){
                 unlink($filePath);
@@ -595,7 +588,10 @@ class Framework{
             ));
 
             if (is_wp_error($response)) {
-                echo 'API Error';
+                wp_send_json_error(array(
+                    /* translators: %s - error message. */
+                    'message' => sprintf(esc_html__('Could not connect to templaza.com: %s', 'templaza-framework'), esc_html($response -> get_error_message()))
+                ));
             } else {
 
                 $body = wp_remote_retrieve_body($response);
@@ -603,9 +599,20 @@ class Framework{
                 $data = json_decode($body, true);
 
                 if (!empty($data['success'])) {
-                    $expireDate = (new \DateTime($data['data']['created_date']))
-                        ->modify('+' . (int)$data['data']['to_date'] . ' days')
-                        ->format('Y-m-d');
+                    // The server knows when the license ends, also after a renewal. Older servers only send the start and the length.
+                    $license_data   = isset($data['data']) && is_array($data['data'])?$data['data']:array();
+                    $expireDate     = '';
+                    try {
+                        if(!empty($license_data['expired_date']) && strpos($license_data['expired_date'], '0000-00-00') !== 0){
+                            $expireDate = (new \DateTime($license_data['expired_date'])) -> format('Y-m-d');
+                        }elseif(!empty($license_data['created_date'])){
+                            $expireDate = (new \DateTime($license_data['created_date']))
+                                ->modify('+' . (isset($license_data['to_date'])?(int) $license_data['to_date']:0) . ' days')
+                                ->format('Y-m-d');
+                        }
+                    }catch (\Exception $exception){
+                        $expireDate = '';
+                    }
 
                     $options['supported_until']  = $expireDate;
 
@@ -615,8 +622,10 @@ class Framework{
                     ));
 
                 }else{
+                    // Say what the server found: a key that is not valid, a domain that is not registered...
+                    $reason = (is_array($data) && !empty($data['message']))?' ('.esc_html(wp_strip_all_tags((string) $data['message'])).')':'';
                     wp_send_json_error(array(
-                        'message' => 'License is not active. Please check your license key or registered domain.'
+                        'message' => 'License is not active. Please check your license key or registered domain.'.$reason
                     ));
                 }
             }

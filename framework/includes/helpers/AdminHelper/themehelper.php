@@ -49,14 +49,13 @@ if(!class_exists('TemPlazaFramework\AdminHelper\ThemeHelper')) {
                 return false;
             }
 
-            $remoteData = array(
+            $remoteData = array_merge(array(
                 'option'    => 'com_tz_membership',
                 'view'      => 'products',
                 'format'    => 'list',
                 'produce'   => $produce,
                 'purchase_code' => $purchase_code,
-                'domain'        => get_site_url(),
-            );
+            ), HelperLicense::get_request_data($curtheme -> get_template()));
             // Get package file from server with post data
             try {
                 $response = wp_remote_post(
